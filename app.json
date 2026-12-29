@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "TutorHub",
-    "slug": "TutorHub",
+    "slug": "tutorhub",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,16 +10,22 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.uayan.tutorhub",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1E1B5E",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#1E1B5E" }],
+      ["expo-image-picker", { "cameraPermission": "TutorHub uses the camera to take your profile photo.", "microphonePermission": false }],
+      ["expo-location", { "locationWhenInUsePermission": "TutorHub uses your location to check you in at the room." }],
+      "expo-notifications"
+    ]
   }
 }
