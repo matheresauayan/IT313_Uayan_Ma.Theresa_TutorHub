@@ -1,25 +1,36 @@
 ﻿import { useState } from 'react';
-import { Alert, Button, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FormField } from '@/components/FormField';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { useBookSession } from '@/hooks/useBookings';
 import { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookSession'>;
 
-export function BookSessionScreen({ navigation }: Props) {
+export function BookSessionScreen({ route, navigation }: Props) {
   const [studentId, setStudentId] = useState('');
   const [topic, setTopic] = useState('');
   const [errors, setErrors] = useState<{ studentId?: string; topic?: string }>({});
+  const book = useBookSession();
 
   function submit() {
     const next: typeof errors = {};
     if (!/^\d{10}$/.test(studentId)) next.studentId = 'A student ID has 10 digits.';
     if (topic.trim().length < 5) next.topic = 'Describe the topic in at least 5 characters.';
     setErrors(next);
-    if (Object.keys(next).length === 0) {
-      Alert.alert('Booked', 'Your request was received.');
-      navigation.goBack();
-    }
+    if (Object.keys(next).length > 0) return;
+
+    book.mutate(
+      { session_id: route.params.sessionId, student_id: studentId, topic: topic.trim() },
+      {
+        onSuccess: () => navigation.goBack(),
+        onError: (e) =>
+          Alert.alert('Not booked', 'code' in e && e.code === '23505'
+            ? 'You already booked this session.'
+            : 'Please check your connection and try again.'),
+      },
+    );
   }
 
   return (
@@ -29,7 +40,7 @@ export function BookSessionScreen({ navigation }: Props) {
           keyboardType="number-pad" error={errors.studentId} />
         <FormField label="What do you need help with?" value={topic} onChangeText={setTopic}
           multiline error={errors.topic} />
-        <Button title="Book" color="#1E1B5E" onPress={submit} />
+        <PrimaryButton title="Book" onPress={submit} disabled={book.isPending} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
