@@ -1,11 +1,13 @@
 import { View } from 'react-native';
-import { SessionCard } from './src/components/SessionCard';
-import { sessions } from './src/data/sessions';
+import { NavigationContainer } from '@react-navigation/native';
+import { SessionsScreen } from './src/screens/SessionsScreen';
 
 export default function App() {
   return (
-    <View style={{ padding: 16, paddingTop: 60 }}>
-      <SessionCard session={sessions[0]} booked={false} onPress={() => {}} />
-    </View>
+    <NavigationContainer>
+      <View style={{ flex: 1, paddingTop: 40 }}>
+        <SessionsScreen />
+      </View>
+    </NavigationContainer>
   );
 }
