@@ -5,11 +5,13 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterChip } from '@/components/FilterChip';
 import { SessionCard } from '@/components/SessionCard';
 import { StatusView } from '@/components/StatusView';
+import { useBookings } from '@/hooks/useBookings';
 import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
 import { useFilterStore } from '@/store/useFilterStore';
 import { Category, TutorSession } from '@/types/tutoring';
 import { filterSessions } from '@/utils/filterSessions';
+import { hasConflict } from '@/utils/hasConflict';
 
 const categories: (Category | 'All')[] = ['All', 'Programming', 'Math', 'Science', 'Languages', 'Business'];
 const noSessions: TutorSession[] = [];
@@ -17,6 +19,7 @@ const noSessions: TutorSession[] = [];
 export function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { data = noSessions, isPending, isError, isRefetching, refetch } = useSessions();
+  const { data: bookings = [] } = useBookings();
   const query = useFilterStore((s) => s.query);
   const category = useFilterStore((s) => s.category);
   const setQuery = useFilterStore((s) => s.setQuery);
@@ -27,6 +30,7 @@ export function SessionsScreen() {
     (id: number) => navigation.navigate('SessionDetails', { sessionId: id }),
     [navigation],
   );
+  const booked = data.filter((s) => bookings.some((b) => b.session_id === s.id));
 
   if (isPending) return <StatusView loading />;
   if (isError) return <StatusView message="Could not load sessions." onRetry={() => refetch()} />;
@@ -47,7 +51,13 @@ export function SessionsScreen() {
         onRefresh={refetch}
         ListHeaderComponent={<Text style={styles.count}>{visible.length} sessions</Text>}
         ListEmptyComponent={<Text>No sessions match your search.</Text>}
-        renderItem={({ item }) => <SessionCard session={item} booked={false} onPress={open} />}
+        renderItem={({ item }) => {
+          const isBooked = booked.some((s) => s.id === item.id);
+          return (
+            <SessionCard session={item} booked={isBooked}
+              conflict={!isBooked && hasConflict(item, booked) !== null} onPress={open} />
+          );
+        }}
       />
     </View>
   );
@@ -58,4 +68,4 @@ const styles = StyleSheet.create({
   search: { backgroundColor: '#fff', borderRadius: 10, borderWidth: 1, borderColor: '#ccc', padding: 12, marginBottom: 10 },
   chips: { flexGrow: 0, marginBottom: 10 },
   count: { color: '#666', marginBottom: 8 },
-}); 
+});

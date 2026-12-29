@@ -1,10 +1,12 @@
 ﻿import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
+import { Alert, KeyboardAvoidingView, ScrollView, StyleSheet, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { FormField } from '@/components/FormField';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { useBookSession } from '@/hooks/useBookings';
+import { useBookings, useBookSession } from '@/hooks/useBookings';
+import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
+import { hasConflict } from '@/utils/hasConflict';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookSession'>;
 
@@ -13,6 +15,11 @@ export function BookSessionScreen({ route, navigation }: Props) {
   const [topic, setTopic] = useState('');
   const [errors, setErrors] = useState<{ studentId?: string; topic?: string }>({});
   const book = useBookSession();
+  const { data: sessions = [] } = useSessions();
+  const { data: bookings = [] } = useBookings();
+  const candidate = sessions.find((s) => s.id === route.params.sessionId);
+  const booked = sessions.filter((s) => bookings.some((b) => b.session_id === s.id));
+  const clash = candidate ? hasConflict(candidate, booked) : null;
 
   function submit() {
     const next: typeof errors = {};
@@ -36,11 +43,16 @@ export function BookSessionScreen({ route, navigation }: Props) {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="padding">
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
+        {clash && (
+          <Text style={styles.warning}>
+            Schedule conflict: {clash.subject}, {clash.day} {clash.start_time} - {clash.end_time}
+          </Text>
+        )}
         <FormField label="Student ID" value={studentId} onChangeText={setStudentId}
           keyboardType="number-pad" error={errors.studentId} />
         <FormField label="What do you need help with?" value={topic} onChangeText={setTopic}
           multiline error={errors.topic} />
-        <PrimaryButton title="Book" onPress={submit} disabled={book.isPending} />
+        <PrimaryButton title={clash ? 'Book anyway' : 'Book'} onPress={submit} disabled={book.isPending} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -49,4 +61,5 @@ export function BookSessionScreen({ route, navigation }: Props) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   form: { padding: 16 },
+  warning: { backgroundColor: '#FEF3C7', padding: 12, borderRadius: 8, marginBottom: 12 },
 });
