@@ -1,11 +1,11 @@
-﻿import { useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+﻿import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterChip } from '@/components/FilterChip';
 import { SessionCard } from '@/components/SessionCard';
 import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
+import { useFilterStore } from '@/store/useFilterStore';
 import { Category } from '@/types/tutoring';
 import { filterSessions } from '@/utils/filterSessions';
 
@@ -14,8 +14,11 @@ const categories: (Category | 'All')[] = ['All', 'Programming', 'Math', 'Science
 export function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const sessions = useSessions();
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<Category | 'All'>('All');
+  const query = useFilterStore((s) => s.query);
+  const category = useFilterStore((s) => s.category);
+  const setQuery = useFilterStore((s) => s.setQuery);
+  const setCategory = useFilterStore((s) => s.setCategory);
+  const clear = useFilterStore((s) => s.clear);
   const visible = filterSessions(sessions, query, category);
 
   return (
@@ -25,6 +28,7 @@ export function SessionsScreen() {
         {categories.map((c) => (
           <FilterChip key={c} label={c} active={c === category} onPress={() => setCategory(c)} />
         ))}
+        <FilterChip label="Clear" active={false} onPress={clear} />
       </ScrollView>
       <FlatList
         data={visible}
@@ -45,4 +49,4 @@ const styles = StyleSheet.create({
   search: { backgroundColor: '#fff', borderRadius: 10, borderWidth: 1, borderColor: '#ccc', padding: 12, marginBottom: 10 },
   chips: { flexGrow: 0, marginBottom: 10 },
   count: { color: '#666', marginBottom: 8 },
-});
+}); 
