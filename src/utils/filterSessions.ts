@@ -1,4 +1,4 @@
-import { Category, TutorSession } from '../types/tutoring';
+﻿import { Category, TutorSession } from '@/types/tutoring';
 
 export function filterSessions(list: TutorSession[], query: string, category: Category | 'All') {
   const q = query.trim().toLowerCase();

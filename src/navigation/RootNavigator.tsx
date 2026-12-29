@@ -1,8 +1,8 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { BookSessionScreen } from '../screens/BookSessionScreen';
-import { SessionDetailsScreen } from '../screens/SessionDetailsScreen';
-import { AppTabs } from './AppTabs';
-import { RootStackParamList } from './types';
+﻿import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { BookSessionScreen } from '@/screens/BookSessionScreen';
+import { SessionDetailsScreen } from '@/screens/SessionDetailsScreen';
+import { AppTabs } from '@/navigation/AppTabs';
+import { RootStackParamList } from '@/navigation/types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

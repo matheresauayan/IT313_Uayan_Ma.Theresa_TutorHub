@@ -1,8 +1,8 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Alert, Button, KeyboardAvoidingView, ScrollView, StyleSheet } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { FormField } from '../components/FormField';
-import { RootStackParamList } from '../navigation/types';
+import { FormField } from '@/components/FormField';
+import { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'BookSession'>;
 

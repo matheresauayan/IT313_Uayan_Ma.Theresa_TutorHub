@@ -1,9 +1,9 @@
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+﻿import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
-import { MyBookingsScreen } from '../screens/MyBookingsScreen';
-import { ProfileScreen } from '../screens/ProfileScreen';
-import { SessionsScreen } from '../screens/SessionsScreen';
-import { TabParamList } from './types';
+import { MyBookingsScreen } from '@/screens/MyBookingsScreen';
+import { ProfileScreen } from '@/screens/ProfileScreen';
+import { SessionsScreen } from '@/screens/SessionsScreen';
+import { TabParamList } from '@/navigation/types';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 const icons = { Sessions: 'people', MyBookings: 'checkmark-circle', Profile: 'person' } as const;

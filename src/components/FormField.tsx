@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+﻿import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
 
 type Props = TextInputProps & { label: string; error?: string };
 

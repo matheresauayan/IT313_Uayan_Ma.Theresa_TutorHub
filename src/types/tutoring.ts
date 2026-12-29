@@ -1,4 +1,4 @@
-export type Category = 'Programming' | 'Math' | 'Science' | 'Languages' | 'Business';
+﻿export type Category = 'Programming' | 'Math' | 'Science' | 'Languages' | 'Business';
 export type Day = 'Mon' | 'Tue' | 'Wed' | 'Thu' | 'Fri' | 'Sat';
 
 export type TutorSession = {
