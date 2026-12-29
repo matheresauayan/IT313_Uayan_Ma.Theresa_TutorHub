@@ -1,12 +1,13 @@
 ﻿import { useLayoutEffect } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { sessions } from '@/data/sessions';
+import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SessionDetails'>;
 
 export function SessionDetailsScreen({ route, navigation }: Props) {
+  const sessions = useSessions();
   const session = sessions.find((s) => s.id === route.params.sessionId);
 
   useLayoutEffect(() => {
