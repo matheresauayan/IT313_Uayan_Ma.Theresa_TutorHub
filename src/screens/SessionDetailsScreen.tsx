@@ -7,7 +7,7 @@ import { RootStackParamList } from '@/navigation/types';
 type Props = NativeStackScreenProps<RootStackParamList, 'SessionDetails'>;
 
 export function SessionDetailsScreen({ route, navigation }: Props) {
-  const sessions = useSessions();
+  const { data: sessions = [] } = useSessions();
   const session = sessions.find((s) => s.id === route.params.sessionId);
 
   useLayoutEffect(() => {

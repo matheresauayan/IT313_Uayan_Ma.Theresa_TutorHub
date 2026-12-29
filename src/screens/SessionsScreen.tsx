@@ -1,25 +1,35 @@
-﻿import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+﻿import { useCallback, useMemo } from 'react';
+import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterChip } from '@/components/FilterChip';
 import { SessionCard } from '@/components/SessionCard';
+import { StatusView } from '@/components/StatusView';
 import { useSessions } from '@/hooks/useSessions';
 import { RootStackParamList } from '@/navigation/types';
 import { useFilterStore } from '@/store/useFilterStore';
-import { Category } from '@/types/tutoring';
+import { Category, TutorSession } from '@/types/tutoring';
 import { filterSessions } from '@/utils/filterSessions';
 
 const categories: (Category | 'All')[] = ['All', 'Programming', 'Math', 'Science', 'Languages', 'Business'];
+const noSessions: TutorSession[] = [];
 
 export function SessionsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const sessions = useSessions();
+  const { data = noSessions, isPending, isError, isRefetching, refetch } = useSessions();
   const query = useFilterStore((s) => s.query);
   const category = useFilterStore((s) => s.category);
   const setQuery = useFilterStore((s) => s.setQuery);
   const setCategory = useFilterStore((s) => s.setCategory);
   const clear = useFilterStore((s) => s.clear);
-  const visible = filterSessions(sessions, query, category);
+  const visible = useMemo(() => filterSessions(data, query, category), [data, query, category]);
+  const open = useCallback(
+    (id: number) => navigation.navigate('SessionDetails', { sessionId: id }),
+    [navigation],
+  );
+
+  if (isPending) return <StatusView loading />;
+  if (isError) return <StatusView message="Could not load sessions." onRetry={() => refetch()} />;
 
   return (
     <View style={styles.screen}>
@@ -33,12 +43,11 @@ export function SessionsScreen() {
       <FlatList
         data={visible}
         keyExtractor={(item) => String(item.id)}
+        refreshing={isRefetching}
+        onRefresh={refetch}
         ListHeaderComponent={<Text style={styles.count}>{visible.length} sessions</Text>}
         ListEmptyComponent={<Text>No sessions match your search.</Text>}
-        renderItem={({ item }) => (
-          <SessionCard session={item} booked={false}
-            onPress={(id) => navigation.navigate('SessionDetails', { sessionId: id })} />
-        )}
+        renderItem={({ item }) => <SessionCard session={item} booked={false} onPress={open} />}
       />
     </View>
   );
