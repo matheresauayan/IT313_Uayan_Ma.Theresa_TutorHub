@@ -1,0 +1,25 @@
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
+import { MyBookingsScreen } from '../screens/MyBookingsScreen';
+import { ProfileScreen } from '../screens/ProfileScreen';
+import { SessionsScreen } from '../screens/SessionsScreen';
+import { TabParamList } from './types';
+
+const Tab = createBottomTabNavigator<TabParamList>();
+const icons = { Sessions: 'people', MyBookings: 'checkmark-circle', Profile: 'person' } as const;
+
+export function AppTabs() {
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerStyle: { backgroundColor: '#1E1B5E' },
+        headerTintColor: '#fff',
+        tabBarActiveTintColor: '#1E1B5E',
+        tabBarIcon: ({ color, size }) => <Ionicons name={icons[route.name]} color={color} size={size} />,
+      })}>
+      <Tab.Screen name="Sessions" component={SessionsScreen} options={{ title: 'TutorHub' }} />
+      <Tab.Screen name="MyBookings" component={MyBookingsScreen} options={{ title: 'My Bookings' }} />
+      <Tab.Screen name="Profile" component={ProfileScreen} />
+    </Tab.Navigator>
+  );
+}
