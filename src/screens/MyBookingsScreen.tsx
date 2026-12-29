@@ -1,4 +1,5 @@
-﻿import { SectionList, StyleSheet, Text } from 'react-native';
+﻿import { useCallback } from 'react';
+import { SectionList, StyleSheet, Text } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { SessionCard } from '@/components/SessionCard';
@@ -13,6 +14,12 @@ export function MyBookingsScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { data = [], isPending, isError, isRefetching, refetch } = useBookings();
   const { data: sessions = [] } = useSessions();
+
+
+    const open = useCallback(
+    (id: number) => navigation.navigate('SessionDetails', { sessionId: id }),
+    [navigation],
+  );
 
   if (isPending) return <StatusView loading />;
   if (isError) return <StatusView message="Could not load bookings." onRetry={() => refetch()} />;
@@ -35,8 +42,7 @@ export function MyBookingsScreen() {
       ListEmptyComponent={<Text>No bookings yet.</Text>}
       renderSectionHeader={({ section }) => <Text style={styles.header}>{section.title}</Text>}
       renderItem={({ item }) => (
-        <SessionCard session={item} booked
-          onPress={(id) => navigation.navigate('SessionDetails', { sessionId: id })} />
+                <SessionCard session={item} booked onPress={open} />
       )}
     />
   );

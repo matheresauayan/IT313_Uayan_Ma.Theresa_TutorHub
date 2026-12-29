@@ -1,9 +1,10 @@
-﻿import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+﻿import { memo } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { TutorSession } from '@/types/tutoring';
 
 type Props = { session: TutorSession; booked: boolean; conflict?: boolean; onPress: (id: number) => void };
 
-export function SessionCard({ session, booked, conflict, onPress }: Props) {
+function Card({ session, booked, conflict, onPress }: Props) {
   return (
     <Pressable onPress={() => onPress(session.id)} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={[styles.circle, { backgroundColor: session.color }]}>
@@ -20,6 +21,7 @@ export function SessionCard({ session, booked, conflict, onPress }: Props) {
   );
 }
 
+export const SessionCard = memo(Card);
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row', gap: 12, padding: 14, marginBottom: 10, borderRadius: 12, backgroundColor: '#fff',
