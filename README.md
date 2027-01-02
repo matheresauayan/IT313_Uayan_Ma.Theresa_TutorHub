@@ -3,10 +3,10 @@
 A campus peer tutoring app where students find, book and check in to tutoring sessions.
 
 ## Screenshots
-![Login](screenshots/login.png)
-![Sessions](screenshots/sessions.png)
-![Session details](screenshots/details.png)
-![My Bookings](screenshots/bookings.png)
+![Login](screenshots/login.jpg)
+![Sessions](screenshots/sessions.jpg)
+![Session details](screenshots/details.jpg)
+![My Bookings](screenshots/bookings.jpg)
 
 ## Features
 - Register, log in and log out
